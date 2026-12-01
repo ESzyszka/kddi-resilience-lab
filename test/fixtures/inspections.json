@@ -1,0 +1,77 @@
+{
+  "normal": {
+    "requestId": "accept-normal-1",
+    "text": "  \n Verify Ka-band  feed\thorn alignment \t",
+    "scenario": "normal",
+    "expectedSummary": "Inspection reviewed: Verify Ka-band  feed\thorn alignment"
+  },
+  "responseLostRetry": {
+    "requestId": "accept-lost-retry-1",
+    "text": "Check relay antenna",
+    "retryText": "   Check relay antenna\n",
+    "scenario": "response-lost",
+    "expectedSummary": "Inspection reviewed: Check relay antenna"
+  },
+  "responseLostReconnect": {
+    "requestId": "accept-lost-reconnect-1",
+    "text": " Inspect ground-station uplink cabling ",
+    "scenario": "response-lost",
+    "expectedSummary": "Inspection reviewed: Inspect ground-station uplink cabling"
+  },
+  "concurrentMatch": {
+    "requestId": "accept-concurrent-match-1",
+    "texts": [
+      "Review solar array telemetry",
+      "  Review solar array telemetry",
+      "Review solar array telemetry  ",
+      "\tReview solar array telemetry\n",
+      "Review solar array telemetry",
+      " Review solar array telemetry "
+    ],
+    "scenario": "normal",
+    "expectedSummary": "Inspection reviewed: Review solar array telemetry"
+  },
+  "concurrentMixed": {
+    "requestId": "accept-concurrent-mixed-1",
+    "groups": {
+      "match": [
+        { "text": "Audit beam steering log", "scenario": "normal" },
+        { "text": "  Audit beam steering log ", "scenario": "normal" },
+        { "text": "Audit beam steering log\n", "scenario": "normal" }
+      ],
+      "changedText": [
+        { "text": "Audit beam steering log v2", "scenario": "normal" }
+      ],
+      "changedScenario": [
+        { "text": "Audit beam steering log", "scenario": "processing-unavailable" }
+      ]
+    },
+    "summaryPrefix": "Inspection reviewed: "
+  },
+  "conflict": {
+    "requestId": "accept-conflict-1",
+    "text": "Check relay antenna",
+    "scenario": "normal",
+    "expectedSummary": "Inspection reviewed: Check relay antenna",
+    "conflicts": [
+      { "label": "changed text", "text": "Check relay antenna 2", "scenario": "normal" },
+      { "label": "case change", "text": "check relay antenna", "scenario": "normal" },
+      { "label": "interior whitespace change", "text": "Check  relay antenna", "scenario": "normal" },
+      { "label": "changed scenario response-lost", "text": "Check relay antenna", "scenario": "response-lost" },
+      { "label": "changed scenario processing-unavailable", "text": "Check relay antenna", "scenario": "processing-unavailable" }
+    ]
+  },
+  "unavailable": {
+    "requestId": "accept-unavailable-1",
+    "text": "Diagnose AI inference node heartbeat",
+    "scenario": "processing-unavailable",
+    "expectedSummary": "Inspection reviewed: Diagnose AI inference node heartbeat",
+    "retryDelayMs": 1000
+  },
+  "caseSensitiveIds": {
+    "requestIds": ["Inspection-Case", "inspection-case"],
+    "text": "Check relay antenna",
+    "scenario": "normal",
+    "expectedSummary": "Inspection reviewed: Check relay antenna"
+  }
+}

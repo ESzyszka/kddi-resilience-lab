@@ -1,0 +1,22 @@
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect corrected
+
+Replay {"scenario":"response-lost","expected":"corrected","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":202,"body":{"jobId":"job-2","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+202 !== 200
+
+    at replay (file:///home/factory-user/repos/kddi-resilience-lab/scripts/replay.js:86:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///home/factory-user/repos/kddi-resilience-lab/scripts/replay.js:157:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 202,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

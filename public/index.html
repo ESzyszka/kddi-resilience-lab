@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>KDDI Satellite-to-AI Resilience Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">KDDI / Resilience lab</p>
+      <h1>Satellite-to-AI<br>Resilience Lab</h1>
+      <p>Submit a synthetic field inspection. Follow the request across the link and into the mock AI worker.</p>
+      <span class="badge">Local simulation · No live services</span>
+    </header>
+
+    <div class="workbench">
+      <section class="panel" aria-labelledby="uplink">
+        <p class="eyebrow">01 / Uplink</p>
+        <h2 id="uplink">Submit inspection</h2>
+        <form id="inspection-form">
+          <label for="inspection-text">Inspection notes</label>
+          <textarea id="inspection-text" name="text" required rows="4">Check relay antenna</textarea>
+          <label for="scenario">Scenario</label>
+          <select id="scenario" name="scenario">
+            <option value="normal">Normal</option>
+            <option value="response-lost">Response lost after acceptance</option>
+            <option value="processing-unavailable">Processing unavailable once</option>
+          </select>
+          <button type="submit">Submit inspection</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="tracking">
+        <p class="eyebrow">02 / Downlink</p>
+        <h2 id="tracking">Tracked inspection</h2>
+        <dl class="details">
+          <div><dt>Request ID</dt><dd><code id="request-id">Not submitted</code></dd></div>
+          <div><dt>Job ID</dt><dd><code id="job-id">Not observed</code></dd></div>
+          <div><dt>Job status</dt><dd><span class="status" id="job-status" role="status">No job</span></dd></div>
+          <div><dt>Job attempts</dt><dd id="job-attempts">—</dd></div>
+        </dl>
+        <p id="recovery-status" role="status">Waiting for an inspection.</p>
+        <p id="summary" class="summary" hidden></p>
+      </section>
+    </div>
+
+    <section class="telemetry" aria-labelledby="metrics">
+      <p class="eyebrow">03 / Telemetry</p>
+      <h2 id="metrics">Server counters</h2>
+      <dl class="counters">
+        <div><dt>Logical inspections</dt><dd id="logicalInspections">—</dd></div>
+        <div><dt>Submission attempts</dt><dd id="submissionAttempts">—</dd></div>
+        <div><dt>Jobs created</dt><dd id="jobsCreated">—</dd></div>
+        <div><dt>Processing attempts</dt><dd id="processingAttempts">—</dd></div>
+      </dl>
+      <p id="connection-status" role="status">Connecting to the local server…</p>
+    </section>
+
+    <section class="panel" aria-labelledby="event-heading">
+      <p class="eyebrow">04 / Trace</p>
+      <h2 id="event-heading">Event log</h2>
+      <p id="no-events">No events observed.</p>
+      <div class="table-scroll" id="event-table" hidden>
+        <table aria-labelledby="event-heading">
+          <thead><tr><th scope="col">Seq</th><th scope="col">Event</th><th scope="col">Request ID</th><th scope="col">Job ID</th><th scope="col">Detail</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>Server counters and jobs reset only when the server process restarts.</footer>
+  </main>
+</body>
+</html>

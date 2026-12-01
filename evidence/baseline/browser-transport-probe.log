@@ -1,0 +1,68 @@
+[agent-browser] launched browser
+✓ KDDI Satellite-to-AI Resilience Lab
+  http://127.0.0.1:34571/
+- heading "Satellite-to-AI Resilience Lab" [level=1, ref=e5]
+- region "Submit inspection" [ref=e1]
+  - heading "Submit inspection" [level=2, ref=e6]
+  - textbox "Inspection notes" [required, ref=e10]: Check relay antenna
+  - combobox "Scenario" [expanded=false, ref=e11]: Normal
+    - option "Normal" [selected, ref=e13]
+    - option "Response lost after acceptance" [ref=e14]
+    - option "Processing unavailable once" [ref=e15]
+  - button "Submit inspection" [ref=e12]
+- region "Tracked inspection" [ref=e2]
+  - heading "Tracked inspection" [level=2, ref=e7]
+- region "Server counters" [ref=e3]
+  - heading "Server counters" [level=2, ref=e8]
+- region "Event log" [ref=e4]
+  - heading "Event log" [level=2, ref=e9]
+✓ Done
+✓ Done
+true
+{
+  "job-id": "job-2",
+  "job-status": "completed",
+  "jobsCreated": "2",
+  "logicalInspections": "1",
+  "processingAttempts": "2",
+  "recovery-status": "Submission acknowledged.",
+  "request-id": "d2446dca-1da1-4e39-b2ba-9063fb8975b3",
+  "submissionAttempts": "2",
+  "summary": "Inspection reviewed: Check relay antenna"
+}
+true
+http://127.0.0.1:34571/
+true
+{
+  "job-id": "job-1",
+  "job-status": "completed",
+  "jobsCreated": "2",
+  "logicalInspections": "1",
+  "processingAttempts": "2",
+  "recovery-status": "Recovered job-1 by request ID.",
+  "request-id": "d2446dca-1da1-4e39-b2ba-9063fb8975b3",
+  "submissionAttempts": "2",
+  "summary": "Inspection reviewed: Check relay antenna"
+}
+true
+✓ Done
+✓ Done
+true
+{
+  "job-attempts": "1",
+  "job-id": "job-3",
+  "job-status": "retry-wait",
+  "request-id": "40c3026c-5396-496f-93da-cf7fe820e877"
+}
+true
+{
+  "job-attempts": "2",
+  "job-id": "job-3",
+  "job-status": "completed",
+  "jobsCreated": "3",
+  "logicalInspections": "2",
+  "processingAttempts": "4",
+  "request-id": "40c3026c-5396-496f-93da-cf7fe820e877",
+  "submissionAttempts": "3"
+}
+{"success":true,"data":{"errors":[],"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":11677035664275010974},"launched":false,"relaunchedBrowser":false,"restartedBackground":false,"restoreStatus":"not_configured","reused":true,"saveStatus":"not_attempted"}},"error":null}

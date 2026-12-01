@@ -1,0 +1,22 @@
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect baseline
+
+Replay {"scenario":"response-lost","expected":"baseline","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":202,"body":{"jobId":"job-2","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Completed job {"jobId":"job-2","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":2,"jobsCreated":2,"processingAttempts":2}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":null,"scenario":"response-lost"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"response-lost","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":4,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":"job-1","scenario":"response-lost"}
+Event {"seq":5,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-2","state":"queued"}
+Event {"seq":6,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":7,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-2","state":"processing","attempt":1}
+Event {"seq":8,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-1","state":"completed","attempt":1}
+Event {"seq":9,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-2","state":"completed","attempt":1}
+Verified {"scenario":"response-lost","expected":"baseline"}
