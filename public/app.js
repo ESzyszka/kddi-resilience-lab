@@ -84,7 +84,7 @@ async function lookupRequest() {
   return true;
 }
 
-async function postInspection(demonstrateLostReply = false) {
+async function postInspection() {
   while (active.submissionAttempts < maxSubmissionAttempts) {
     const next = { ...active, submissionAttempts: active.submissionAttempts + 1 };
     saveInspection(next);
@@ -99,12 +99,6 @@ async function postInspection(demonstrateLostReply = false) {
       if (response.ok) job = await response.json();
     } catch {
       notice = 'No submission reply received. Checking the saved request ID.';
-      // Baseline demonstration: one immediate same-ID retry exposes duplicate jobs.
-      if (demonstrateLostReply && active.payload.scenario === 'response-lost' && active.submissionAttempts === 1) {
-        notice = 'Reply lost. Retrying once with the same request ID…';
-        renderInspection();
-        continue;
-      }
       if (await lookupRequest()) return;
       continue;
     }
@@ -164,7 +158,7 @@ form.addEventListener('submit', async (event) => {
     job = null;
     notice = 'Submitting inspection…';
     renderInspection();
-    await postInspection(true);
+    await postInspection();
   } catch {
     notice = 'Submission not confirmed. Recovery will check the saved request ID.';
   } finally {

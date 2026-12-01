@@ -114,9 +114,14 @@ export function createInspectionServer() {
     const firstJob = firstJobByRequest.get(requestId);
     metrics.submissionAttempts++;
     emit('submission-attempt', requestId, firstJob?.jobId ?? null, { scenario });
-    if (!firstJob) metrics.logicalInspections++;
+    if (firstJob) {
+      // Text is already trimmed by readInspection, so this compares normalized payloads.
+      if (firstJob.text === inspection.text && firstJob.scenario === scenario) json(response, 200, snapshot(firstJob));
+      else json(response, 409, { error: 'request_conflict' });
+      return;
+    }
+    metrics.logicalInspections++;
 
-    // Intentional baseline defect: acknowledge every valid POST as a new job.
     const job = {
       ...inspection,
       jobId: `job-${++metrics.jobsCreated}`,
@@ -125,7 +130,7 @@ export function createInspectionServer() {
       processingAttempts: 0,
     };
     jobs.set(job.jobId, job);
-    if (!firstJob) firstJobByRequest.set(requestId, job);
+    firstJobByRequest.set(requestId, job);
     emit('job-created', requestId, job.jobId, { state: job.state });
 
     if (scenario === 'response-lost' && !droppedResponses.has(requestId)) {
