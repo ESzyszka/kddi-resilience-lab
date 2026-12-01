@@ -1,0 +1,17 @@
+✔ normal submission completes once with truthful snapshot, metrics, and events (665.690521ms)
+✔ invalid submissions return 400 invalid_request without touching counters or events (679.076669ms)
+✔ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (642.164237ms)
+✔ reconnect after a lost reply recovers the original job by independent request lookup without another POST (637.311127ms)
+✔ overlapping same-ID normalized-match POSTs create exactly one job and replay it (690.404747ms)
+✔ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (696.433265ms)
+✔ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (643.097862ms)
+✔ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1945.461169ms)
+✔ request IDs are case-sensitive and distinct IDs create distinct jobs (645.247689ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9340.60998

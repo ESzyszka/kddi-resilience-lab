@@ -1,0 +1,14 @@
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js normal --expect corrected
+
+Replay {"scenario":"normal","expected":"corrected","requestId":"inspection-normal"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-normal","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-normal","jobId":null,"scenario":"normal"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-normal","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-normal","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-completed","requestId":"inspection-normal","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"normal","expected":"corrected"}

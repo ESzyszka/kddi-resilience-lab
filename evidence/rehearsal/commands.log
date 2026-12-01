@@ -1,0 +1,693 @@
+Rehearsal started at 2026-12-01T21:33:49Z
+
+$ (cd <repo> && node --version)
+v24.22.3
+[exit 0; 0.005s]
+
+$ (cd <repo> && npm --version)
+11.19.1
+[exit 0; 0.080s]
+
+$ (cd <repo> && git --version)
+git version 2.43.0
+[exit 0; 0.002s]
+
+$ (cd <repo> && agent-browser --version)
+agent-browser 0.37.1
+[exit 0; 0.002s]
+
+$ (cd <repo> && git rev-parse 'lab-baseline^{commit}' 'lab-repaired^{commit}')
+dbe833b1bb6eb09d5d9198b8765a830afcebc392
+4a538804b88b1132f618fa529589f8ca0f43e759
+[exit 0; 0.002s]
+
+$ (cd <repo> && git worktree add --detach /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline lab-baseline)
+Preparing worktree (detached HEAD dbe833b)
+HEAD is now at dbe833b Preserve reproducible duplicate-job baseline
+[exit 0; 0.011s]
+
+$ (cd <repo> && git worktree add --detach /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired lab-repaired)
+Preparing worktree (detached HEAD 4a53880)
+HEAD is now at 4a53880 Replay accepted inspections without creating duplicate jobs
+[exit 0; 0.009s]
+
+== Normal and broken browser flows ==
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && PORT=0 npm start)
+> kddi-resilience-lab@1.0.0 start
+> node server.js
+Listening on http://127.0.0.1:45651
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 open http://127.0.0.1:45651/)
+✓ KDDI Satellite-to-AI Resilience Lab
+  http://127.0.0.1:45651/
+[exit 0; 0.825s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'logicalInspections'"'"').textContent === '"'"'0'"'"'')
+true
+[exit 0; 0.006s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 snapshot -i)
+- heading "Satellite-to-AI Resilience Lab" [level=1, ref=e5]
+- region "Submit inspection" [ref=e1]
+  - heading "Submit inspection" [level=2, ref=e6]
+  - textbox "Inspection notes" [required, ref=e10]: Check relay antenna
+  - combobox "Scenario" [expanded=false, ref=e11]: Normal
+    - option "Normal" [selected, ref=e13]
+    - option "Response lost after acceptance" [ref=e14]
+    - option "Processing unavailable once" [ref=e15]
+  - button "Submit inspection" [ref=e12]
+- region "Tracked inspection" [ref=e2]
+  - heading "Tracked inspection" [level=2, ref=e7]
+- region "Server counters" [ref=e3]
+  - heading "Server counters" [level=2, ref=e8]
+- region "Event log" [ref=e4]
+  - heading "Event log" [level=2, ref=e9]
+[exit 0; 0.015s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 fill '#inspection-text' 'Check relay antenna')
+✓ Done
+[exit 0; 0.010s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 select '#scenario' normal)
+✓ Done
+[exit 0; 0.004s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 click '#inspection-form button')
+✓ Done
+[exit 0; 0.015s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'logicalInspections'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'submissionAttempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'jobsCreated'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'processingAttempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"' && document.getElementById('"'"'summary'"'"').textContent === '"'"'Inspection reviewed: Check relay antenna'"'"'')
+true
+[exit 0; 0.724s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"564f7ec1-a439-4475-9882-a8a7ad738904\",\"jobId\":\"job-1\",\"state\":\"completed\",\"notice\":\"Submission acknowledged.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"1\",\"counters\":[1,1,1,1],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"564f7ec1-a439-4475-9882-a8a7ad738904\",\"jobId\":\"—\",\"detail\":\"normal\"},{\"type\":\"job-created\",\"requestId\":\"564f7ec1-a439-4475-9882-a8a7ad738904\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"564f7ec1-a439-4475-9882-a8a7ad738904\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"564f7ec1-a439-4475-9882-a8a7ad738904\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 1\"}]}"
+[exit 0; 0.006s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:45651/api/metrics)
+{"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":1}
+[exit 0; 0.007s]
+[server stop: -15; 1.780s elapsed]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && PORT=0 node server.js)
+Listening on http://127.0.0.1:34811
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 open http://127.0.0.1:34811/)
+✓ KDDI Satellite-to-AI Resilience Lab
+  http://127.0.0.1:34811/
+[exit 0; 0.316s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 fill '#inspection-text' 'Check relay antenna')
+✓ Done
+[exit 0; 0.009s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 select '#scenario' response-lost)
+✓ Done
+[exit 0; 0.005s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 click '#inspection-form button')
+✓ Done
+[exit 0; 0.024s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'logicalInspections'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'submissionAttempts'"'"').textContent === '"'"'2'"'"' && document.getElementById('"'"'jobsCreated'"'"').textContent === '"'"'2'"'"' && document.getElementById('"'"'processingAttempts'"'"').textContent === '"'"'2'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"' && document.getElementById('"'"'summary'"'"').textContent === '"'"'Inspection reviewed: Check relay antenna'"'"'')
+true
+[exit 0; 0.725s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"state\":\"completed\",\"notice\":\"Retry acknowledged with the same request ID.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"1\",\"counters\":[1,2,2,2],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"—\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"response-lost\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"submission-attempt\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-started\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"completed · attempt 1\"}]}"
+[exit 0; 0.006s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:34811/api/events)
+[{"seq":1,"type":"submission-attempt","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":null,"scenario":"response-lost"},{"seq":2,"type":"job-created","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-1","state":"queued"},{"seq":3,"type":"response-lost","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-1","state":"queued"},{"seq":4,"type":"submission-attempt","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-1","scenario":"response-lost"},{"seq":5,"type":"job-created","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-2","state":"queued"},{"seq":6,"type":"processing-started","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-1","state":"processing","attempt":1},{"seq":7,"type":"processing-started","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-2","state":"processing","attempt":1},{"seq":8,"type":"processing-completed","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-1","state":"completed","attempt":1},{"seq":9,"type":"processing-completed","requestId":"179b95d1-3d4d-4481-aa98-b6dfef05c574","jobId":"job-2","state":"completed","attempt":1}]
+[exit 0; 0.007s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'job-id'"'"').textContent === '"'"'job-2'"'"'')
+true
+[exit 0; 0.005s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 reload)
+http://127.0.0.1:34811/
+[exit 0; 0.047s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'job-id'"'"').textContent === '"'"'job-1'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"'')
+true
+[exit 0; 0.005s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"state\":\"completed\",\"notice\":\"Recovered job-1 by request ID.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"1\",\"counters\":[1,2,2,2],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"—\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"response-lost\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"submission-attempt\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-started\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"179b95d1-3d4d-4481-aa98-b6dfef05c574\",\"jobId\":\"job-2\",\"detail\":\"completed · attempt 1\"}]}"
+[exit 0; 0.007s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:34811/api/metrics)
+{"logicalInspections":1,"submissionAttempts":2,"jobsCreated":2,"processingAttempts":2}
+[exit 0; 0.007s]
+[server stop: -15; 1.237s elapsed]
+
+== Scripted baseline replay ==
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && npm run replay -- normal --expect baseline)
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js normal --expect baseline
+
+Replay {"scenario":"normal","expected":"baseline","requestId":"inspection-normal"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-normal","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-normal","jobId":null,"scenario":"normal"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-normal","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-normal","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-completed","requestId":"inspection-normal","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"normal","expected":"baseline"}
+[exit 0; 0.764s]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && npm run replay -- response-lost --expect baseline)
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect baseline
+
+Replay {"scenario":"response-lost","expected":"baseline","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":202,"body":{"jobId":"job-2","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Completed job {"jobId":"job-2","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":2,"jobsCreated":2,"processingAttempts":2}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":null,"scenario":"response-lost"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"response-lost","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":4,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":"job-1","scenario":"response-lost"}
+Event {"seq":5,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-2","state":"queued"}
+Event {"seq":6,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":7,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-2","state":"processing","attempt":1}
+Event {"seq":8,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-1","state":"completed","attempt":1}
+Event {"seq":9,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-2","state":"completed","attempt":1}
+Verified {"scenario":"response-lost","expected":"baseline"}
+[exit 0; 0.784s]
+
+== Factory handoff and incident evidence preflight ==
+Read evidence/workflow/task-investigator.jsonl: investigator, call call_9051fa57ae66b30f_0, child ffb6d023-69f1-4d00-8ea2-69600f4d2f22, automatic completion.
+Read evidence/workflow/task-repair.jsonl: repair-agent, call call_fc7d7615569456c5_0, child 9652280c-9933-4120-8aa6-7c870c05515c, automatic completion.
+Read evidence/workflow/task-validation-freeze.jsonl: validation-agent, call call_34e07565d8b284f0_0, child a1bf6f25-8b89-4a5d-ad67-68f9de1d0e96, automatic completion.
+Read evidence/workflow/task-validation-final.jsonl: validation-agent, call call_ab503d94c9865379_0, child 4e46bc88-ce79-42e6-b2d1-d3d84a5deb73, automatic completion.
+
+== Repaired replay, browser recovery, and worker retry ==
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && npm run replay -- response-lost --expect corrected)
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect corrected
+
+Replay {"scenario":"response-lost","expected":"corrected","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":200,"body":{"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":2,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":null,"scenario":"response-lost"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"response-lost","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":4,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":"job-1","scenario":"response-lost"}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"response-lost","expected":"corrected"}
+[exit 0; 0.785s]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && npm run replay -- processing-unavailable --expect corrected)
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js processing-unavailable --expect corrected
+
+Replay {"scenario":"processing-unavailable","expected":"corrected","requestId":"inspection-processing-unavailable"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"queued","result":null,"processingAttempts":0}}
+Observed retry wait {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"retry-wait","result":null,"processingAttempts":1}
+Completed job {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final request lookup {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":2}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-processing-unavailable","jobId":null,"scenario":"processing-unavailable"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-unavailable","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"retry-wait","attempt":1,"retryDelayMs":1000}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":2}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"completed","attempt":2}
+Verified {"scenario":"processing-unavailable","expected":"corrected"}
+[exit 0; 2.088s]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && PORT=0 node server.js)
+Listening on http://127.0.0.1:42003
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 open http://127.0.0.1:42003/)
+✓ KDDI Satellite-to-AI Resilience Lab
+  http://127.0.0.1:42003/
+[exit 0; 0.320s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 fill '#inspection-text' 'Check relay antenna')
+✓ Done
+[exit 0; 0.010s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 select '#scenario' response-lost)
+✓ Done
+[exit 0; 0.004s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 click '#inspection-form button')
+✓ Done
+[exit 0; 0.027s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'logicalInspections'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'submissionAttempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'jobsCreated'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'processingAttempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"' && document.getElementById('"'"'summary'"'"').textContent === '"'"'Inspection reviewed: Check relay antenna'"'"'')
+true
+[exit 0; 0.720s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"state\":\"completed\",\"notice\":\"Recovered job-1 by request ID.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"1\",\"counters\":[1,1,1,1],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"—\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"response-lost\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 1\"}]}"
+[exit 0; 0.006s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:42003/api/events)
+[{"seq":1,"type":"submission-attempt","requestId":"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23","jobId":null,"scenario":"response-lost"},{"seq":2,"type":"job-created","requestId":"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23","jobId":"job-1","state":"queued"},{"seq":3,"type":"response-lost","requestId":"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23","jobId":"job-1","state":"queued"},{"seq":4,"type":"processing-started","requestId":"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23","jobId":"job-1","state":"processing","attempt":1},{"seq":5,"type":"processing-completed","requestId":"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23","jobId":"job-1","state":"completed","attempt":1}]
+[exit 0; 0.007s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 reload)
+http://127.0.0.1:42003/
+[exit 0; 0.043s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'request-id'"'"').textContent === '"'"'a7d7aa2b-af53-4d22-97b2-4cc9a6546d23'"'"' && document.getElementById('"'"'job-id'"'"').textContent === '"'"'job-1'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"' && document.getElementById('"'"'recovery-status'"'"').textContent.startsWith('"'"'Recovered '"'"')')
+true
+[exit 0; 0.110s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"state\":\"completed\",\"notice\":\"Recovered job-1 by request ID.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"1\",\"counters\":[1,1,1,1],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"—\",\"detail\":\"response-lost\"},{\"type\":\"job-created\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"response-lost\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-completed\",\"requestId\":\"a7d7aa2b-af53-4d22-97b2-4cc9a6546d23\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 1\"}]}"
+[exit 0; 0.007s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:42003/api/metrics)
+{"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":1}
+[exit 0; 0.007s]
+[server stop: -15; 1.340s elapsed]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && PORT=42003 node server.js)
+Listening on http://127.0.0.1:42003
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:42003/api/metrics)
+{"logicalInspections":0,"submissionAttempts":0,"jobsCreated":0,"processingAttempts":0}
+[exit 0; 0.010s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:42003/api/events)
+[]
+[exit 0; 0.007s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 reload)
+http://127.0.0.1:42003/
+[exit 0; 0.043s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'recovery-status'"'"').textContent.includes('"'"'no job'"'"')')
+true
+[exit 0; 0.009s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 fill '#inspection-text' 'Check relay antenna')
+✓ Done
+[exit 0; 0.008s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 select '#scenario' processing-unavailable)
+✓ Done
+[exit 0; 0.004s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 click '#inspection-form button')
+✓ Done
+[exit 0; 0.015s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'job-status'"'"').textContent === '"'"'retry-wait'"'"' && document.getElementById('"'"'job-attempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'summary'"'"').hidden')
+true
+[exit 0; 0.729s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"state\":\"retry-wait\",\"notice\":\"Submission acknowledged.\",\"summary\":\"\",\"jobAttempts\":\"1\",\"counters\":[1,1,1,1],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"—\",\"detail\":\"processing-unavailable\"},{\"type\":\"job-created\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-unavailable\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"retry-wait · attempt 1 · retry in 1000 ms\"}]}"
+[exit 0; 0.006s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 wait --fn 'document.getElementById('"'"'logicalInspections'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'submissionAttempts'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'jobsCreated'"'"').textContent === '"'"'1'"'"' && document.getElementById('"'"'processingAttempts'"'"').textContent === '"'"'2'"'"' && document.getElementById('"'"'job-status'"'"').textContent === '"'"'completed'"'"' && document.getElementById('"'"'summary'"'"').textContent === '"'"'Inspection reviewed: Check relay antenna'"'"'')
+true
+[exit 0; 1.236s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 eval --stdin)
+JSON.stringify({
+  requestId: document.getElementById('request-id').textContent,
+  jobId: document.getElementById('job-id').textContent,
+  state: document.getElementById('job-status').textContent,
+  notice: document.getElementById('recovery-status').textContent,
+  summary: document.getElementById('summary').textContent,
+  jobAttempts: document.getElementById('job-attempts').textContent,
+  counters: ['logicalInspections','submissionAttempts','jobsCreated','processingAttempts']
+    .map(id => Number(document.getElementById(id).textContent)),
+  events: Array.from(document.querySelectorAll('#events tr'),
+      row => Array.from(row.cells, cell => cell.textContent)).map(([,type,requestId,jobId,detail]) =>
+      ({type,requestId,jobId,detail}))
+})
+"{\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"state\":\"completed\",\"notice\":\"Submission acknowledged.\",\"summary\":\"Inspection reviewed: Check relay antenna\",\"jobAttempts\":\"2\",\"counters\":[1,1,1,2],\"events\":[{\"type\":\"submission-attempt\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"—\",\"detail\":\"processing-unavailable\"},{\"type\":\"job-created\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"queued\"},{\"type\":\"processing-started\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 1\"},{\"type\":\"processing-unavailable\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"retry-wait · attempt 1 · retry in 1000 ms\"},{\"type\":\"processing-started\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"processing · attempt 2\"},{\"type\":\"processing-completed\",\"requestId\":\"439495b7-3947-4f15-ad57-585ff7bca5b5\",\"jobId\":\"job-1\",\"detail\":\"completed · attempt 2\"}]}"
+[exit 0; 0.007s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:42003/api/events)
+[{"seq":1,"type":"submission-attempt","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":null,"scenario":"processing-unavailable"},{"seq":2,"type":"job-created","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":"job-1","state":"queued"},{"seq":3,"type":"processing-started","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":"job-1","state":"processing","attempt":1},{"seq":4,"type":"processing-unavailable","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":"job-1","state":"retry-wait","attempt":1,"retryDelayMs":1000},{"seq":5,"type":"processing-started","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":"job-1","state":"processing","attempt":2},{"seq":6,"type":"processing-completed","requestId":"439495b7-3947-4f15-ad57-585ff7bca5b5","jobId":"job-1","state":"completed","attempt":2}]
+[exit 0; 0.008s]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 errors --json)
+{"success":true,"data":{"errors":[],"lifecycle":{"effectiveLaunch":{"browserLaunched":true,"engine":"chrome","launchHash":7852233257054491448},"launched":false,"relaunchedBrowser":false,"restartedBackground":false,"restoreStatus":"not_configured","reused":true,"saveStatus":"not_attempted"}},"error":null}
+[exit 0; 0.004s]
+[server stop: -15; 2.153s elapsed]
+
+== Independent gate ==
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && npm test)
+
+> kddi-resilience-lab@1.0.0 test
+> node --test
+
+✔ normal submission completes once with truthful snapshot, metrics, and events (652.242775ms)
+✔ invalid submissions return 400 invalid_request without touching counters or events (682.378992ms)
+✖ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (112.546405ms)
+✔ reconnect after a lost reply recovers the original job by independent request lookup without another POST (653.746218ms)
+✖ overlapping same-ID normalized-match POSTs create exactly one job and replay it (127.868933ms)
+✖ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (134.319996ms)
+✖ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (83.698926ms)
+✖ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1940.671552ms)
+✔ request IDs are case-sensitive and distinct IDs create distinct jobs (646.004329ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 4
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7148.06809
+
+✖ failing tests:
+
+test at test/acceptance.test.mjs:456:1
+✖ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (112.546405ms)
+  AssertionError [ERR_ASSERTION]: same-ID normalized retry must replay with 200, got 202 {"jobId":"job-2","requestId":"accept-lost-retry-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-lab-rehearsal-l5zwwk_f/baseline/test/acceptance.test.mjs:492:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:540:1
+✖ overlapping same-ID normalized-match POSTs create exactly one job and replay it (127.868933ms)
+  AssertionError [ERR_ASSERTION]: exactly one POST must create the job: 202,202,202,202,202,202
+  
+  6 !== 1
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-lab-rehearsal-l5zwwk_f/baseline/test/acceptance.test.mjs:546:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:572:1
+✖ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (134.319996ms)
+  AssertionError [ERR_ASSERTION]: exactly one overlapping POST must create the job: 202,202,202,202,202
+  
+  5 !== 1
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-lab-rehearsal-l5zwwk_f/baseline/test/acceptance.test.mjs:579:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:613:1
+✖ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (83.698926ms)
+  AssertionError [ERR_ASSERTION]: conflict before completion: 202 {"jobId":"job-2","requestId":"accept-conflict-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 409
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-lab-rehearsal-l5zwwk_f/baseline/test/acceptance.test.mjs:621:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:662:1
+✖ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1940.671552ms)
+  AssertionError [ERR_ASSERTION]: replay during retry-wait: 202 {"jobId":"job-2","requestId":"accept-unavailable-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-lab-rehearsal-l5zwwk_f/baseline/test/acceptance.test.mjs:721:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[exit 1; 7.308s]
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && npm test)
+
+> kddi-resilience-lab@1.0.0 test
+> node --test
+
+✔ normal submission completes once with truthful snapshot, metrics, and events (652.024659ms)
+✔ invalid submissions return 400 invalid_request without touching counters or events (684.787443ms)
+✔ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (628.33865ms)
+✔ reconnect after a lost reply recovers the original job by independent request lookup without another POST (646.031217ms)
+✔ overlapping same-ID normalized-match POSTs create exactly one job and replay it (701.011725ms)
+✔ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (685.046009ms)
+✔ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (658.666758ms)
+✔ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1952.914975ms)
+✔ request IDs are case-sensitive and distinct IDs create distinct jobs (649.958816ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9365.478061
+[exit 0; 9.511s]
+
+$ (cd <repo> && git diff --exit-code lab-baseline lab-repaired -- test)
+
+[exit 0; 0.002s]
+
+$ (cd <repo> && git diff --check lab-baseline lab-repaired)
+
+[exit 0; 0.003s]
+
+$ (cd <repo> && git --no-pager diff --stat lab-baseline lab-repaired)
+ public/app.js | 10 ++--------
+ server.js     | 11 ++++++++---
+ 2 files changed, 10 insertions(+), 11 deletions(-)
+[exit 0; 0.003s]
+
+$ (cd <repo> && git --no-pager diff lab-baseline lab-repaired -- server.js public/app.js)
+diff --git a/public/app.js b/public/app.js
+index 42e61a7..9acd56e 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -84,7 +84,7 @@ async function lookupRequest() {
+   return true;
+ }
+ 
+-async function postInspection(demonstrateLostReply = false) {
++async function postInspection() {
+   while (active.submissionAttempts < maxSubmissionAttempts) {
+     const next = { ...active, submissionAttempts: active.submissionAttempts + 1 };
+     saveInspection(next);
+@@ -99,12 +99,6 @@ async function postInspection(demonstrateLostReply = false) {
+       if (response.ok) job = await response.json();
+     } catch {
+       notice = 'No submission reply received. Checking the saved request ID.';
+-      // Baseline demonstration: one immediate same-ID retry exposes duplicate jobs.
+-      if (demonstrateLostReply && active.payload.scenario === 'response-lost' && active.submissionAttempts === 1) {
+-        notice = 'Reply lost. Retrying once with the same request ID…';
+-        renderInspection();
+-        continue;
+-      }
+       if (await lookupRequest()) return;
+       continue;
+     }
+@@ -164,7 +158,7 @@ form.addEventListener('submit', async (event) => {
+     job = null;
+     notice = 'Submitting inspection…';
+     renderInspection();
+-    await postInspection(true);
++    await postInspection();
+   } catch {
+     notice = 'Submission not confirmed. Recovery will check the saved request ID.';
+   } finally {
+diff --git a/server.js b/server.js
+index b786d3d..1343358 100644
+--- a/server.js
++++ b/server.js
+@@ -114,9 +114,14 @@ export function createInspectionServer() {
+     const firstJob = firstJobByRequest.get(requestId);
+     metrics.submissionAttempts++;
+     emit('submission-attempt', requestId, firstJob?.jobId ?? null, { scenario });
+-    if (!firstJob) metrics.logicalInspections++;
++    if (firstJob) {
++      // Text is already trimmed by readInspection, so this compares normalized payloads.
++      if (firstJob.text === inspection.text && firstJob.scenario === scenario) json(response, 200, snapshot(firstJob));
++      else json(response, 409, { error: 'request_conflict' });
++      return;
++    }
++    metrics.logicalInspections++;
+ 
+-    // Intentional baseline defect: acknowledge every valid POST as a new job.
+     const job = {
+       ...inspection,
+       jobId: `job-${++metrics.jobsCreated}`,
+@@ -125,7 +130,7 @@ export function createInspectionServer() {
+       processingAttempts: 0,
+     };
+     jobs.set(job.jobId, job);
+-    if (!firstJob) firstJobByRequest.set(requestId, job);
++    firstJobByRequest.set(requestId, job);
+     emit('job-created', requestId, job.jobId, { state: job.state });
+ 
+     if (scenario === 'response-lost' && !droppedResponses.has(requestId)) {
+[exit 0; 0.003s]
+
+== README side-by-side startup ==
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline && PORT=4317 npm start)
+> kddi-resilience-lab@1.0.0 start
+> node server.js
+Listening on http://127.0.0.1:4317
+
+$ (cd /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired && PORT=4318 npm start)
+> kddi-resilience-lab@1.0.0 start
+> node server.js
+Listening on http://127.0.0.1:4318
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:4317/api/metrics)
+{"logicalInspections":0,"submissionAttempts":0,"jobsCreated":0,"processingAttempts":0}
+[exit 0; 0.011s]
+
+$ (cd <repo> && curl -fsS http://127.0.0.1:4318/api/metrics)
+{"logicalInspections":0,"submissionAttempts":0,"jobsCreated":0,"processingAttempts":0}
+[exit 0; 0.010s]
+[server stop: -15; 0.187s elapsed]
+[server stop: -15; 0.373s elapsed]
+
+$ (cd <repo> && agent-browser --session kddi-resilience-rehearsal-fe4b9caf --allowed-domains 127.0.0.1 close)
+✓ Browser closed
+[exit 0; 0.117s]
+
+$ (cd <repo> && git worktree remove /tmp/kddi-lab-rehearsal-l5zwwk_f/repaired)
+
+[exit 0; 0.007s]
+
+$ (cd <repo> && git worktree remove /tmp/kddi-lab-rehearsal-l5zwwk_f/baseline)
+
+[exit 0; 0.006s]
+
+Rehearsal completed in 28.376s (command and browser actions, no spoken run).

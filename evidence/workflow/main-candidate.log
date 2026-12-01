@@ -1,0 +1,71 @@
+4a538804b88b1132f618fa529589f8ca0f43e759
+✔ normal submission completes once with truthful snapshot, metrics, and events (699.571787ms)
+✔ invalid submissions return 400 invalid_request without touching counters or events (673.137471ms)
+✔ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (643.719619ms)
+✔ reconnect after a lost reply recovers the original job by independent request lookup without another POST (644.284679ms)
+✔ overlapping same-ID normalized-match POSTs create exactly one job and replay it (694.506513ms)
+✔ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (718.09798ms)
+✔ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (686.718385ms)
+✔ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1943.64391ms)
+✔ request IDs are case-sensitive and distinct IDs create distinct jobs (651.72042ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9465.201029
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js normal --expect corrected
+
+Replay {"scenario":"normal","expected":"corrected","requestId":"inspection-normal"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-normal","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-normal","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-normal","jobId":null,"scenario":"normal"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-normal","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-normal","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-completed","requestId":"inspection-normal","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"normal","expected":"corrected"}
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect corrected
+
+Replay {"scenario":"response-lost","expected":"corrected","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":200,"body":{"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":2,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":null,"scenario":"response-lost"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"response-lost","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":4,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":"job-1","scenario":"response-lost"}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"response-lost","expected":"corrected"}
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js processing-unavailable --expect corrected
+
+Replay {"scenario":"processing-unavailable","expected":"corrected","requestId":"inspection-processing-unavailable"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"queued","result":null,"processingAttempts":0}}
+Observed retry wait {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"retry-wait","result":null,"processingAttempts":1}
+Completed job {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final request lookup {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":2}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-processing-unavailable","jobId":null,"scenario":"processing-unavailable"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-unavailable","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"retry-wait","attempt":1,"retryDelayMs":1000}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":2}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"completed","attempt":2}
+Verified {"scenario":"processing-unavailable","expected":"corrected"}
+suite=0 normal=0 lost=0 worker=0
+db5c49ccd1efcdd7476a375b79ccd54966701fdd36bf6df6a97d76e49dad9827  test/acceptance.test.mjs
+e94cd31794b0450ff3ee632b6bf7d38bffd0d7be07f51f24764fe15e13693f37  test/fixtures/inspections.json
+frozen=0

@@ -1,0 +1,36 @@
+== /tmp/kddi-frozen-baseline.hH8T8E
+dbe833b1bb6eb09d5d9198b8765a830afcebc392
+diff_vs_HEAD_clean
+db5c49ccd1efcdd7476a375b79ccd54966701fdd36bf6df6a97d76e49dad9827  test/acceptance.test.mjs
+e94cd31794b0450ff3ee632b6bf7d38bffd0d7be07f51f24764fe15e13693f37  test/fixtures/inspections.json
+3327701e3c360dc5fdf381c5274824e4fcea078e171e11b4af4b45d0a6c3db0d  package.json
+bbd19c57eae53103f4ee52f0d1de5496fbdb7e8351b9921181e6f41ad1635440  scripts/replay.js
+599745e8d0dbb34ba13f11e60093d7284cb93da2033bbab85df4aa2616472238  server.js
+8adf9fda050dcc65d08381dc40ef043a25f4cc28725e84b9f4747660466a908a  public/app.js
+01e9d890d06401aa116cecf8da084781281638d92d14d6e61a38bbafca2479d9  docs/CONTRACT.md
+== /tmp/kddi-frozen-candidate.etP7qs
+4a538804b88b1132f618fa529589f8ca0f43e759
+diff_vs_HEAD_clean
+db5c49ccd1efcdd7476a375b79ccd54966701fdd36bf6df6a97d76e49dad9827  test/acceptance.test.mjs
+e94cd31794b0450ff3ee632b6bf7d38bffd0d7be07f51f24764fe15e13693f37  test/fixtures/inspections.json
+3327701e3c360dc5fdf381c5274824e4fcea078e171e11b4af4b45d0a6c3db0d  package.json
+bbd19c57eae53103f4ee52f0d1de5496fbdb7e8351b9921181e6f41ad1635440  scripts/replay.js
+1cb040f914d3d7b19a9c46677331680d70c4298485858832ba643bab97460b25  server.js
+160e462b68c0eb3c0f3383df15206189d050f88dcac86083cb4f9084352314f4  public/app.js
+01e9d890d06401aa116cecf8da084781281638d92d14d6e61a38bbafca2479d9  docs/CONTRACT.md
+== main
+4a538804b88b1132f618fa529589f8ca0f43e759
+?? README.md
+?? docs/PRESENTER.md
+?? evidence/WORKFLOW.md
+?? evidence/workflow/
+main_tracked_clean
+/home/factory-user/repos/kddi-resilience-lab  4a53880 [main]
+/tmp/kddi-frozen-baseline.hH8T8E              dbe833b (detached HEAD)
+/tmp/kddi-frozen-candidate.etP7qs             4a53880 (detached HEAD)
+dbe833b1bb6eb09d5d9198b8765a830afcebc392
+lab-baseline
+== candidate references to removed baseline demo
+none
+== test-file history
+dbe833b Preserve reproducible duplicate-job baseline

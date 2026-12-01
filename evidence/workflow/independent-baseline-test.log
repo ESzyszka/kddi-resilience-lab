@@ -1,0 +1,109 @@
+✔ normal submission completes once with truthful snapshot, metrics, and events (665.674073ms)
+✔ invalid submissions return 400 invalid_request without touching counters or events (685.54549ms)
+✖ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (106.959383ms)
+✔ reconnect after a lost reply recovers the original job by independent request lookup without another POST (689.548821ms)
+✖ overlapping same-ID normalized-match POSTs create exactly one job and replay it (163.055234ms)
+✖ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (210.227659ms)
+✖ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (85.725451ms)
+✖ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1935.187381ms)
+✔ request IDs are case-sensitive and distinct IDs create distinct jobs (646.766191ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 4
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7280.056158
+
+✖ failing tests:
+
+test at test/acceptance.test.mjs:456:1
+✖ response-lost destroys the socket with no bytes, then a same-ID retry replays the original job (106.959383ms)
+  AssertionError [ERR_ASSERTION]: same-ID normalized retry must replay with 200, got 202 {"jobId":"job-2","requestId":"accept-lost-retry-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-frozen-baseline.hH8T8E/test/acceptance.test.mjs:492:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:540:1
+✖ overlapping same-ID normalized-match POSTs create exactly one job and replay it (163.055234ms)
+  AssertionError [ERR_ASSERTION]: exactly one POST must create the job: 202,202,202,202,202,202
+  
+  6 !== 1
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-frozen-baseline.hH8T8E/test/acceptance.test.mjs:546:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:572:1
+✖ overlapping same-ID POSTs with changed text or scenario get 409 while matches replay one job (210.227659ms)
+  AssertionError [ERR_ASSERTION]: exactly one overlapping POST must create the job: 202,202,202,202,202
+  
+  5 !== 1
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-frozen-baseline.hH8T8E/test/acceptance.test.mjs:579:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:613:1
+✖ same-ID POSTs with changed text or scenario return 409 and leave the original job unchanged (85.725451ms)
+  AssertionError [ERR_ASSERTION]: conflict before completion: 202 {"jobId":"job-2","requestId":"accept-conflict-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 409
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-frozen-baseline.hH8T8E/test/acceptance.test.mjs:621:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/acceptance.test.mjs:662:1
+✖ processing-unavailable waits in retry-wait with null result, then completes on attempt 2 of the same job (1935.187381ms)
+  AssertionError [ERR_ASSERTION]: replay during retry-wait: 202 {"jobId":"job-2","requestId":"accept-unavailable-1","state":"queued","result":null,"processingAttempts":0}
+  
+  202 !== 200
+  
+      at TestContext.<anonymous> (file:///tmp/kddi-frozen-baseline.hH8T8E/test/acceptance.test.mjs:721:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 202,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

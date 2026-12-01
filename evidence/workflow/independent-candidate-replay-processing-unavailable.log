@@ -1,0 +1,17 @@
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js processing-unavailable --expect corrected
+
+Replay {"scenario":"processing-unavailable","expected":"corrected","requestId":"inspection-processing-unavailable"}
+Initial POST {"status":202,"body":{"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"queued","result":null,"processingAttempts":0}}
+Observed retry wait {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"retry-wait","result":null,"processingAttempts":1}
+Completed job {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final request lookup {"jobId":"job-1","requestId":"inspection-processing-unavailable","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":2}
+Final counters {"logicalInspections":1,"submissionAttempts":1,"jobsCreated":1,"processingAttempts":2}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-processing-unavailable","jobId":null,"scenario":"processing-unavailable"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":4,"type":"processing-unavailable","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"retry-wait","attempt":1,"retryDelayMs":1000}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"processing","attempt":2}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-processing-unavailable","jobId":"job-1","state":"completed","attempt":2}
+Verified {"scenario":"processing-unavailable","expected":"corrected"}

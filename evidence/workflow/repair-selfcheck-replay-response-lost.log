@@ -1,0 +1,18 @@
+
+> kddi-resilience-lab@1.0.0 replay
+> node scripts/replay.js response-lost --expect corrected
+
+Replay {"scenario":"response-lost","expected":"corrected","requestId":"inspection-response-lost"}
+Initial POST {"response":"none","error":"ECONNRESET"}
+Request lookup after lost response {"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}
+Same-ID POST {"status":200,"body":{"jobId":"job-1","requestId":"inspection-response-lost","state":"queued","result":null,"processingAttempts":0}}
+Completed job {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final request lookup {"jobId":"job-1","requestId":"inspection-response-lost","state":"completed","result":{"summary":"Inspection reviewed: Check relay antenna"},"processingAttempts":1}
+Final counters {"logicalInspections":1,"submissionAttempts":2,"jobsCreated":1,"processingAttempts":1}
+Event {"seq":1,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":null,"scenario":"response-lost"}
+Event {"seq":2,"type":"job-created","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":3,"type":"response-lost","requestId":"inspection-response-lost","jobId":"job-1","state":"queued"}
+Event {"seq":4,"type":"submission-attempt","requestId":"inspection-response-lost","jobId":"job-1","scenario":"response-lost"}
+Event {"seq":5,"type":"processing-started","requestId":"inspection-response-lost","jobId":"job-1","state":"processing","attempt":1}
+Event {"seq":6,"type":"processing-completed","requestId":"inspection-response-lost","jobId":"job-1","state":"completed","attempt":1}
+Verified {"scenario":"response-lost","expected":"corrected"}

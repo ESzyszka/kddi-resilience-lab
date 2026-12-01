@@ -1,0 +1,8 @@
+Exit status sidecars from the independent validator (original names and contents):
+
+baseline-test.exit: exit=1
+candidate-test.exit: exit=0
+baseline-replay-response-lost.exit: exit=0
+candidate-replay-response-lost.exit: exit=0
+candidate-replay-normal.exit: exit=0
+candidate-replay-processing-unavailable.exit: exit=0
